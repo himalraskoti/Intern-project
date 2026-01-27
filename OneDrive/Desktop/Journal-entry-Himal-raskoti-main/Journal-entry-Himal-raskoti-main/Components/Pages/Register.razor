@@ -1,0 +1,89 @@
+﻿@page "/register"
+@using Journal_entry_Himal_Raskoti.Components.Layout
+@layout FirstLayout
+@using Journal_entry_Himal_Raskoti.Services
+@inject Journal_entry_Himal_Raskoti.Services.UserService UserService
+@inject NavigationManager NavigationManager
+
+<section class="d-flex justify-content-center align-items-center min-vh-100 bg-light"
+         style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+
+    <div class="card p-4 shadow-lg border-0 rounded-4" style="width:400px">
+
+        <div class="text-center mb-4">
+            <h3 class="fw-bold">Create Account</h3>
+            <p class="text-muted small mb-0">
+                A space to capture your daily thoughts
+            </p>
+
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            <input class="form-control form-control-lg rounded-3"
+                   placeholder="Enter your username"
+                   @bind="Username" />
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <input class="form-control form-control-lg rounded-3"
+                   type="password"
+                   placeholder="Enter your password"
+                   @bind="Password" />
+        </div>
+
+        <button class="btn btn-primary btn-lg w-100 rounded-3"
+                @onclick="OnRegisterAsync">
+            Register
+        </button>
+
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <p class="text-center mt-3 fw-semibold text-danger">
+                @Message
+            </p>
+        }
+
+        <div class="text-center mt-4">
+            <small class="text-muted">
+                Already have an account?
+                <a href="/login" class="text-decoration-none fw-semibold">
+                    Login
+                </a>
+            </small>
+        </div>
+
+    </div>
+</section>
+
+@code {
+    //input field
+    private string Username = "";
+    private string Password = "";
+    private string Message = "";
+
+    // Called when the user clicks the Register button
+    private async Task OnRegisterAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Username) ||
+            string.IsNullOrWhiteSpace(Password))
+        {
+            Message = "All fields are required";
+            return;
+        }
+
+        bool success = await UserService.RegisterAsync(Username, Password);
+
+        if (!success)
+        {
+            Message = "Username already exists";
+            return;
+        }
+
+        Message = "Registration successful!";
+        await Task.Delay(1000);
+
+        NavigationManager.NavigateTo("/login");
+    }
+}

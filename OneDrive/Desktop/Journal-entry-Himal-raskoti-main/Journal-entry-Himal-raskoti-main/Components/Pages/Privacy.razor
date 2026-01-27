@@ -1,0 +1,75 @@
+﻿@page "/privacy"
+@using Microsoft.AspNetCore.Components
+
+<!-- Privacy & Security Page -->
+
+<section class="min-vh-100 p-4 privacy-section" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+    <div class="container py-5">
+
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="fw-bold text-primary mb-2"><i class="bi bi-shield-lock-fill"></i> Privacy & Security</h1>
+            <p class="text-secondary">Your privacy is our top priority. Learn how JournalEntry protects your data.</p>
+        </div>
+
+        <!-- Overview -->
+        <div class="card shadow-sm rounded-4 p-4 mb-4">
+            <h4 class="fw-bold mb-3"><i class="bi bi-info-circle-fill text-info"></i> Overview</h4>
+            <p class="text-muted mb-0">
+                JournalEntry ensures that all your journal entries, moods, and tags are securely stored.
+                Your personal data is never shared with third parties and is fully controlled by you.
+            </p>
+        </div>
+
+        <!-- Data & Encryption -->
+        <div class="card shadow-sm rounded-4 p-4 mb-4">
+            <h4 class="fw-bold mb-3"><i class="bi bi-lock-fill text-danger"></i> Data & Encryption</h4>
+            <p class="text-muted mb-0">
+                All entries are encrypted locally or in the cloud if enabled. Passwords, PINs, and biometric locks protect your journals.
+            </p>
+        </div>
+
+        <!-- Permissions -->
+        <div class="card shadow-sm rounded-4 p-4 mb-4">
+            <h4 class="fw-bold mb-3"><i class="bi bi-person-check-fill text-success"></i> Permissions</h4>
+            <p class="text-muted mb-0">
+                JournalEntry only requests necessary permissions, such as storage access for backups. No unnecessary data is collected.
+            </p>
+        </div>
+
+        <!-- User Control -->
+        <div class="card shadow-sm rounded-4 p-4 mb-4">
+            <h4 class="fw-bold mb-3"><i class="bi bi-sliders text-warning"></i> Your Control</h4>
+            <p class="text-muted mb-0">
+                You can edit, delete, or export your entries anytime. Moods, tags, and content are fully under your control.
+            </p>
+        </div>
+
+        <!-- Contact -->
+        <div class="card shadow-sm rounded-4 p-4 mb-4 text-center">
+            <h4 class="fw-bold mb-2"><i class="bi bi-envelope-fill text-primary"></i> Contact & Support</h4>
+            <p class="text-muted mb-3">Have privacy concerns? Reach out to us anytime.</p>
+            <button class="btn btn-primary btn-lg rounded-pill px-4"><i class="bi bi-chat-left-text-fill"></i> Contact Support</button>
+        </div>
+
+    </div>
+</section>
+
+<style>
+    .privacy-section .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .privacy-section .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+    .btn-primary:hover {
+        filter: brightness(1.1);
+    }
+</style>
+
+@code {
+    // No backend logic needed for static privacy page yet
+}

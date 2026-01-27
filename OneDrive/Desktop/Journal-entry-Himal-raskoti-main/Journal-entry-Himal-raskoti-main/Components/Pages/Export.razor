@@ -1,0 +1,111 @@
+﻿@page "/export"
+@using Journal_entry_Himal_Raskoti.Models
+@using Journal_entry_Himal_Raskoti.Services
+@inject JournalEntryService JournalService
+@inject PdfExportService PdfService
+@inject IJSRuntime JS
+
+<section class="min-vh-100 p-4 dashboard-section">
+    <div class="container py-4">
+
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="fw-bold text-primary mb-2">
+                <i class="bi bi-file-earmark-text-fill text-primary"></i> Export Journals
+            </h1>
+            <p class="text-secondary">
+                Export multiple journal entries as PDF by date range
+            </p>
+        </div>
+
+        <!-- Export Card -->
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+
+                <div class="card shadow-sm p-4 rounded-4">
+
+                    <h5 class="fw-semibold mb-4 text-center">
+                        <i class="bi bi-calendar-range-fill text-info"></i> Select Date Range
+                    </h5>
+
+                    <!-- Start Date -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar2-check-fill text-success"></i> Start Date
+                        </label>
+                        <input type="date" class="form-control" @bind="startDate" />
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar2-check-fill text-danger"></i> End Date
+                        </label>
+                        <input type="date" class="form-control" @bind="endDate" />
+                    </div>
+
+                    <!-- Preview Info -->
+                    <div class="alert alert-info text-center" role="alert">
+                        <i class="bi bi-journal-bookmark-fill text-warning"></i> Entries found: 
+                        <strong>@FilteredCount</strong>
+                    </div>
+
+                    <!-- Export Button -->
+                    <button class="btn btn-primary w-100 fw-semibold" @onclick="ExportPdf">
+                        <i class="bi bi-file-earmark-pdf-fill text-light"></i> Export PDF
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@code {
+    private DateTime startDate = DateTime.Today.AddDays(-7);
+    private DateTime endDate = DateTime.Today;
+
+    private List<JournalEntry> AllEntries = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        AllEntries = await JournalService.GetAllEntriesAsync();
+    }
+
+    private int FilteredCount =>
+        AllEntries.Count(e =>
+            e.CreatedAt.Date >= startDate.Date &&
+            e.CreatedAt.Date <= endDate.Date);
+
+    private async Task ExportPdf()
+    {
+        var filtered = AllEntries
+            .Where(e => e.CreatedAt.Date >= startDate.Date &&
+                        e.CreatedAt.Date <= endDate.Date)
+            .ToList();
+
+        if (!filtered.Any())
+        {
+            await JS.InvokeVoidAsync("alert",
+                "No journal entries found for the selected date range.");
+            return;
+        }
+
+        // Generate PDF bytes
+        var pdfBytes = PdfService.GenerateJournalPdf(filtered);
+
+        // Desktop path (Windows)
+        var desktopPath =
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+
+        var fileName = $"JournalExport_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+        var fullPath = Path.Combine(desktopPath, fileName);
+
+        File.WriteAllBytes(fullPath, pdfBytes);
+
+        await JS.InvokeVoidAsync("alert",
+            $"PDF exported successfully!\n\nSaved to Desktop as:\n{fileName}");
+    }
+}

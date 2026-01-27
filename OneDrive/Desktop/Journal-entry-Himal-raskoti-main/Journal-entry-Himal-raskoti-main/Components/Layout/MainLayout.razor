@@ -1,0 +1,44 @@
+﻿@inherits LayoutComponentBase
+@inject Journal_entry_Himal_Raskoti.Services.ThemeService ThemeService
+
+<div class="page" data-theme="@ThemeService.CurrentTheme">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+       <div class="top-row px-4 d-flex justify-content-between align-items-center">
+    <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+    
+    <!-- Theme toggle button -->
+    <button class="theme-btn" @onclick="ThemeService.ToggleTheme"
+            style="color:@(ThemeService.CurrentTheme == "light" ? "black" : "white")">
+        @if (ThemeService.CurrentTheme == "light")
+        {
+            <span title="Switch to Dark Mode">🌙</span>
+        }
+        else
+        {
+            <span title="Switch to Light Mode">☀</span>
+        }
+    </button>
+</div>
+
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ThemeService.OnThemeChanged += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= StateHasChanged;
+    }
+}

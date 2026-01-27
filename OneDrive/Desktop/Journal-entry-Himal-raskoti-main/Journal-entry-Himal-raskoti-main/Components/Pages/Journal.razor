@@ -1,0 +1,473 @@
+﻿@page "/journal"
+@using Journal_entry_Himal_Raskoti.Models
+@using Journal_entry_Himal_Raskoti.Services
+@inject JournalEntryService JournalService
+@using Markdig
+@using System.Text.Json
+
+<section class="d-flex justify-content-center min-vh-100 p-4"
+         style="background: linear-gradient(135deg, #f0f4f8, #e3ebf1);">
+
+    <div class="card p-4 shadow-lg rounded-4" style="width:750px; max-width:100%; position:relative;">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-primary mb-0">
+                    <i class="bi bi-journal-bookmark-fill text-primary"></i> Journal
+                </h3>
+                <small class="text-muted">Capture your thoughts</small>
+            </div>
+
+            <button class="btn btn-primary btn-sm" @onclick="() => ShowForm = true">
+                <i class="bi bi-plus-circle-fill text-light"></i> Add Journal
+            </button>
+        </div>
+
+        <!-- Calendar Navigation -->
+        <div class="mb-4">
+            <label class="form-label fw-semibold">
+                <i class="bi bi-calendar2-event-fill text-info"></i> Select a Date:
+            </label>
+            <input type="date" class="form-control w-auto" @bind="SelectedDate" />
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="card p-3 mb-3 shadow-sm border rounded-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-funnel-fill text-secondary"></i> Search & Filter
+            </h6>
+
+            <div class="row g-3">
+                <!-- Search by Title / Content -->
+                <div class="col-md-4">
+                    <input type="text" class="form-control"
+                           placeholder="Search by title or content..."
+                           @bind="SearchText"
+                           @bind:event="oninput" />
+                </div>
+
+                <!-- Filter by Date -->
+                <div class="col-md-3">
+                    <input type="date" class="form-control"
+                           @bind="FilterDate" />
+                </div>
+
+                <!-- Filter by Primary Mood -->
+                <div class="col-md-3">
+                    <select class="form-select" @bind="FilterPrimaryMood">
+                        <option value="">All Moods</option>
+                        @foreach (var mood in AllMoods)
+                        {
+                            <option value="@mood">@mood</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Filter by Tags -->
+                <div class="col-md-2">
+                    <select class="form-select" @bind="FilterTag">
+                        <option value="">All Tags</option>
+                        @foreach (var tag in PreBuiltTags)
+                        {
+                            <option value="@tag">@tag</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journal Entries (Filtered / All) -->
+        <h6 class="fw-semibold text-secondary mb-3 mt-4">
+            <i class="bi bi-folder-fill text-warning"></i> Journal Entries
+        </h6>
+
+        @if (FilteredEntries != null && FilteredEntries.Any())
+        {
+             <!-- List of journal entries-->
+            <div class="list-group">
+                @foreach (var e in PaginatedEntries)
+                {
+                    <div class="list-group-item d-flex justify-content-between align-items-start mb-2 rounded-3 shadow-sm">
+                        <div>
+                            <h6 class="fw-bold mb-1">@e.Title</h6>
+                            <small class="text-muted">
+                                <i class="bi bi-clock-history text-secondary"></i>
+                                @e.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                            </small>
+                            <div class="mb-0 text-truncate" style="max-width:420px;" @onclick="() => TogglePreview(e.Id)">
+                                @((ShowFull[e.Id]
+                                    ? (MarkupString)Markdown.ToHtml(e.Content)
+                                    : (MarkupString)Markdown.ToHtml(TruncateText(e.Content, 100)) ))
+                            </div>
+                            <small class="d-block text-primary">
+                                <i class="bi bi-emoji-smile-fill text-success"></i> Primary Mood: @e.PrimaryMood
+                            </small>
+                            <small class="d-block text-secondary">
+                                Secondary Moods: @string.Join(", ", e.SecondaryMoods)
+                            </small>
+                            <small class="d-block text-success">
+                                <i class="bi bi-tags-fill text-info"></i>
+                                Tags: @(e.Tags != null && e.Tags.Any() ? string.Join(", ", e.Tags) : "None")
+                            </small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="custom-btn edit" @onclick="() => EditEntry(e)">
+                                <i class="bi bi-pencil-fill"></i> Edit
+                            </button>
+                            <button class="custom-btn delete" @onclick="() => DeleteEntry(e.Id)">
+                                <i class="bi bi-trash-fill"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted text-center">No entries found.</p>
+        }
+
+        <!-- Pagination -->
+        @if (TotalPages > 1)
+        {
+            <nav class="mt-4 d-flex justify-content-center">
+                <div class="bw-pagination">
+
+                    <button class="bw-page-btn"
+                            disabled="@(CurrentPage == 1)"
+                            @onclick="() => ChangePage(CurrentPage - 1)">
+                        <i class="bi bi-chevron-left"></i> Prev
+                    </button>
+
+                    @for (int i = 1; i <= TotalPages; i++)
+                    {
+                        <button class="bw-page-btn @(CurrentPage == i ? "active" : "")"
+                                @onclick="() => ChangePage(i)">
+                            @i
+                        </button>
+                    }
+
+                    <button class="bw-page-btn"
+                            disabled="@(CurrentPage == TotalPages)"
+                            @onclick="() => ChangePage(CurrentPage + 1)">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </button>
+
+                </div>
+            </nav>
+        }
+
+    </div>
+</section>
+
+
+<!-- Add/Edit Modal -->
+@if (ShowForm)
+{
+    <div class="modal fade show d-block" style="background-color: rgba(0,0,0,0.5);" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content shadow-lg rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title">@((string.IsNullOrEmpty(Title) ? "Add Journal" : "Edit Journal"))</h5>
+                    <button type="button" class="btn-close" @onclick="CancelForm"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Title & Content -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Title</label>
+                        <input class="form-control form-control-lg rounded-3 shadow-sm" placeholder="Enter a title" @bind="Title" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Content (Markdown supported)</label>
+                        <textarea class="form-control form-control-lg rounded-3 shadow-sm" rows="6"
+                                  placeholder="Write your thoughts using Markdown..." @bind="Content"></textarea>
+                    </div>
+
+                    <!-- Mood Tracking -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Primary Mood <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-lg rounded-3 shadow-sm" @bind="PrimaryMood">
+                            <option value="">Select a primary mood</option>
+                            @foreach (var mood in AllMoods)
+                            {
+                                <option value="@mood">@mood</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Secondary Moods (up to 2)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var mood in AllMoods)
+                            {
+                                <button type="button"
+                                        class="secondary-mood-btn @(SecondaryMoods.Contains(mood) ? "selected" : "")"
+                                        @onclick="() => ToggleSecondaryMood(mood)">
+                                    @mood
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+
+                    <!-- Tags -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tags (Pre-built + Custom)</label>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            @foreach (var tag in PreBuiltTags)
+                            {
+                                <button type="button"
+                                        class="tag-btn @(SelectedTags.Contains(tag) ? "selected" : "")"
+                                        @onclick="() => ToggleTag(tag)">
+                                    @tag
+                                </button>
+                            }
+                        </div>
+                        <input class="form-control form-control-sm"
+                               placeholder="Add custom tag and press Enter"
+                               @bind="NewCustomTag"
+                               @onkeydown="@(async e => { if (e.Key == "Enter") await AddCustomTag(); })" />
+                    </div>
+
+
+                    @if (!string.IsNullOrEmpty(Content))
+                    {
+                        <div class="mt-3 p-3 border rounded-3 bg-light" style="max-height:200px; overflow-y:auto;">
+                            <h6 class="fw-semibold text-secondary mb-2">Preview</h6>
+                            <div>@((MarkupString)Markdown.ToHtml(Content))</div>
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-footer d-flex justify-content-between">
+                    <button class="btn btn-success btn-lg shadow-sm" @onclick="SaveEntry">
+                        💾 Save Entry
+                    </button>
+                    <button class="btn btn-secondary btn-lg shadow-sm" @onclick="CancelForm">
+                        ✖ Cancel
+                    </button>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Message))
+                {
+                    <p class="text-center mt-2 fw-semibold text-success">@Message</p>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // List to hold all journal entries
+    private List<JournalEntry> Entries = new();
+    private string Title = "";
+    private string Content = "";
+    private string Message = "";
+    private bool ShowForm = false;
+
+    // Dictionary to track whether a journal entry is showing 
+    private Dictionary<int, bool> ShowFull = new();
+
+    // Predefined moods for selection
+    private List<string> AllMoods = new()
+    {
+        "Happy", "Excited", "Calm", "Sad", "Angry", "Stressed", "Confident"
+    };
+
+    private string PrimaryMood = "";
+    private List<string> SecondaryMoods = new();
+
+    // Calendar Navigation 
+    private DateTime _selectedDate = DateTime.Today;
+    private DateTime SelectedDate
+    {
+        get => _selectedDate;
+        set
+        {
+            if (_selectedDate != value)
+            {
+                _selectedDate = value;
+                _ = LoadEntryForSelectedDate();
+            }
+        }
+    }
+    private JournalEntry? EntryForSelectedDate;
+
+     // Tags
+    private List<string> SelectedTags = new();
+    private List<string> PreBuiltTags = new()
+    {
+        "Work", "Health", "Travel", "Fitness", "Study", "Personal"
+    };
+    private string NewCustomTag = "";
+
+    // Search & Filter
+    private string SearchText = "";
+    private DateTime? FilterDate = null;
+    private string FilterPrimaryMood = "";
+    private string FilterTag = "";
+
+      // Initialize entries when component loads
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEntriesAsync();
+        EntryForSelectedDate = await JournalService.GetEntryByDateAsync(SelectedDate);
+    }
+
+     // Load entry for selected date
+    private async Task LoadEntriesAsync()
+    {
+        Entries = await JournalService.GetAllEntriesAsync();
+        CurrentPage = 1; // Reset pagination
+        ShowFull.Clear();
+
+        foreach (var e in Entries)
+            ShowFull[e.Id] = false;
+    }
+
+
+    private async Task LoadEntryForSelectedDate()
+    {
+        EntryForSelectedDate = await JournalService.GetEntryByDateAsync(SelectedDate);
+        StateHasChanged();
+    }
+
+    // Save or update entry
+    private async Task SaveEntry()
+    {
+        await AddCustomTag();
+
+        if (string.IsNullOrWhiteSpace(Title) || string.IsNullOrWhiteSpace(Content) || string.IsNullOrWhiteSpace(PrimaryMood))
+        {
+            Message = "Title, Content and Primary Mood cannot be empty";
+            return;
+        }
+        // Save entry to database/service
+        await JournalService.SaveEntryAsync(
+            Title,
+            Content,
+            PrimaryMood,
+            SecondaryMoods,
+            SelectedTags
+        );
+
+        Message = "Entry saved successfully!";
+        Title = "";
+        Content = "";
+        PrimaryMood = "";
+        SecondaryMoods.Clear();
+        SelectedTags.Clear();
+        NewCustomTag = "";
+        ShowForm = false;
+
+        await LoadEntriesAsync();
+        await LoadEntryForSelectedDate();
+    }
+
+     // Load entry data into form for editing
+    private void EditEntry(JournalEntry e)
+    {
+        Title = e.Title;
+        Content = e.Content;
+        PrimaryMood = e.PrimaryMood;
+        SecondaryMoods = new List<string>(e.SecondaryMoods);
+        SelectedTags = new List<string>(e.Tags);
+        ShowForm = true;
+    }
+
+     // Cancel form and reset values
+    private void CancelForm()
+    {
+        Title = "";
+        Content = "";
+        PrimaryMood = "";
+        SecondaryMoods.Clear();
+        ShowForm = false;
+        Message = "";
+    }
+
+     // Delete an entry
+    private async Task DeleteEntry(int id)
+    {
+        await JournalService.DeleteEntryAsync(id);
+        Message = "Entry deleted successfully!";
+        await LoadEntriesAsync();
+        await LoadEntryForSelectedDate();
+    }
+
+
+    private void TogglePreview(int id)
+    {
+        if (ShowFull.ContainsKey(id))
+            ShowFull[id] = !ShowFull[id];
+    }
+
+    private string TruncateText(string text, int maxLength)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        return text.Length <= maxLength ? text : text.Substring(0, maxLength) + "...";
+    }
+
+     // Manage selection of up to 2 secondary moods
+    private void ToggleSecondaryMood(string mood)
+    {
+        if (SecondaryMoods.Contains(mood))
+            SecondaryMoods.Remove(mood);
+        else if (SecondaryMoods.Count < 2)
+            SecondaryMoods.Add(mood);
+    }
+
+      // Add or remove tags
+    private void ToggleTag(string tag)
+    {
+        if (SelectedTags.Contains(tag))
+            SelectedTags.Remove(tag);
+        else
+            SelectedTags.Add(tag);
+    }
+
+     // Add custom tag from input
+    private async Task AddCustomTag()
+    {
+        var tag = NewCustomTag?.Trim();
+        if (!string.IsNullOrWhiteSpace(tag) && !SelectedTags.Contains(tag))
+        {
+            SelectedTags.Add(tag);
+        }
+        NewCustomTag = "";
+    }
+
+    // Pagination
+    private int CurrentPage = 1;
+    private int PageSize = 2;
+    private int TotalPages => (int)Math.Ceiling((double)FilteredEntries.Count() / PageSize);
+
+    private IEnumerable<JournalEntry> FilteredEntries => Entries
+        .Where(e =>
+            (string.IsNullOrWhiteSpace(SearchText) ||
+                e.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                e.Content.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+            &&
+            (!FilterDate.HasValue || e.CreatedAt.Date == FilterDate.Value.Date)
+            &&
+            (string.IsNullOrWhiteSpace(FilterPrimaryMood) || e.PrimaryMood == FilterPrimaryMood)
+            &&
+            (string.IsNullOrWhiteSpace(FilterTag) || (e.Tags != null && e.Tags.Contains(FilterTag)))
+        );
+
+    // Paginated entries based on filtered results
+    private IEnumerable<JournalEntry> PaginatedEntries =>
+        FilteredEntries
+            .OrderByDescending(e => e.CreatedAt)
+            .Skip((CurrentPage - 1) * PageSize)
+            .Take(PageSize);
+
+    private void ChangePage(int page)
+    { if (page < 1 || page > TotalPages) 
+        return; CurrentPage = page; }
+
+}

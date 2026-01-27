@@ -1,0 +1,49 @@
+﻿@inject NavigationManager Navigation
+
+<div class="nav-menu">
+    <div class="nav-header d-flex align-items-center gap-2">
+        <i class="bi bi-journal-bookmark-fill fs-4"></i>
+        <span class="brand-text fw-bold">My Journal</span>
+    </div>
+
+    <nav class="nav-links mt-4">
+        <NavLink href="/dashboard" Match="NavLinkMatch.All" class="nav-link d-flex align-items-center gap-2">
+            <i class="bi bi-house-fill"></i> Dashboard
+        </NavLink>
+
+        <NavLink href="/journal" class="nav-link d-flex align-items-center gap-2">
+            <i class="bi bi-pencil-square"></i> Journal
+        </NavLink>
+
+        <NavLink href="/export" class="nav-link d-flex align-items-center gap-2">
+            <i class="bi bi-calendar-fill"></i> Export Journal
+        </NavLink>
+
+        <NavLink href="/settings" class="nav-link d-flex align-items-center gap-2">
+            <i class="bi bi-gear-fill"></i> Settings
+        </NavLink>
+
+        <div class="nav-divider my-2"></div>
+
+        <NavLink href="/about" class="nav-link d-flex align-items-center gap-2">
+            <i class="bi bi-info-circle-fill"></i> About
+        </NavLink>
+
+        <NavLink href="/privacy" class="nav-link d-flex align-items-center gap-2">
+            <i class="bi bi-shield-lock-fill"></i> Privacy & Security
+        </NavLink>
+
+        <div class="nav-divider my-2"></div>
+
+        <button class="nav-link logout d-flex align-items-center gap-2" @onclick="HandleLogout">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </button>
+    </nav>
+</div>
+
+@code {
+    private void HandleLogout()
+    {
+        Navigation.NavigateTo("/login");
+    }
+}

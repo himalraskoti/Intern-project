@@ -1,0 +1,88 @@
+﻿@page "/login"
+@using Journal_entry_Himal_Raskoti.Components.Layout
+@layout FirstLayout
+@using Journal_entry_Himal_Raskoti.Services
+@inject UserService UserService
+@inject NavigationManager NavigationManager
+
+<section class="d-flex justify-content-center align-items-center min-vh-100"
+         style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+
+    <div class="card p-4 shadow-lg border-0 rounded-4" style="width:400px">
+
+        <div class="text-center mb-4">
+            <h3 class="fw-bold mb-1">Welcome Back</h3>
+            <p class="text-muted small mb-0">
+                Log in to continue your journal
+            </p>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            <input class="form-control form-control-lg rounded-3"
+                   placeholder="Enter your username"
+                   @bind="Username" />
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <input class="form-control form-control-lg rounded-3"
+                   type="password"
+                   placeholder="Enter your password"
+                   @bind="Password" />
+        </div>
+
+        <button class="btn btn-primary btn-lg w-100 rounded-3"
+                @onclick="OnLoginAsync">
+            Login
+        </button>
+
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <p class="text-center mt-3 fw-semibold text-danger">
+                @Message
+            </p>
+        }
+
+        <div class="text-center mt-4">
+            <small class="text-muted">
+                Don’t have an account?
+                <a href="/register" class="text-decoration-none fw-semibold">
+                    Create one
+                </a>
+            </small>
+        </div>
+
+    </div>
+</section>
+
+@code {
+    //input field
+    private string Username = "";
+    private string Password = "";
+    private string Message = "";
+
+      // Called when the user clicks the Login button
+    private async Task OnLoginAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Username) ||
+            string.IsNullOrWhiteSpace(Password))
+        {
+            Message = "All fields are required";
+            return;
+        }
+
+        bool success = await UserService.LoginAsync(Username, Password);
+
+        if (!success)
+        {
+            Message = "Invalid username or password";
+            return;
+        }
+
+        Message = "Login successful!";
+        await Task.Delay(500);
+
+        NavigationManager.NavigateTo("/dashboard");
+    }
+}

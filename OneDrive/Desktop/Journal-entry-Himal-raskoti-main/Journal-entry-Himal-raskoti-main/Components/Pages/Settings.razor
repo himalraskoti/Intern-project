@@ -1,0 +1,116 @@
+﻿@page "/settings"
+
+<section class="min-vh-100 p-4 settings-section" style="background: linear-gradient(135deg, #f5f7fa, #e3ebf1);">
+    <div class="container py-5">
+
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="fw-bold text-primary mb-2"><i class="bi bi-gear-fill"></i> Settings</h1>
+            <p class="text-secondary">Customize your JournalEntry experience</p>
+        </div>
+
+        <div class="row justify-content-center g-4">
+
+            <!-- Theme Settings -->
+            <div class="col-md-8">
+                <div class="card shadow-sm rounded-4 p-4 bg-white text-center">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-palette-fill"></i> Theme</h5>
+                    <p class="text-muted mb-3">Switch between light, dark, or custom modes</p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <button class="btn btn-light shadow-sm rounded-pill px-4"><i class="bi bi-sun-fill"></i> Light</button>
+                        <button class="btn btn-dark shadow-sm rounded-pill px-4 text-white"><i class="bi bi-moon-fill"></i> Dark</button>
+                        <button class="btn btn-gradient shadow-sm rounded-pill px-4 text-white"><i class="bi bi-brush-fill"></i> Gradient</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security & Privacy -->
+            <div class="col-md-8">
+                <div class="card shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock-fill"></i> Security & Privacy</h5>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-lock-fill"></i> Enable App Lock</span>
+                            <input type="checkbox" class="form-check-input" checked disabled />
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-folder-fill"></i> Encrypt Entries</span>
+                            <input type="checkbox" class="form-check-input" checked disabled />
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-fingerprint"></i> Biometric Auth</span>
+                            <input type="checkbox" class="form-check-input" disabled />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="col-md-8">
+                <div class="card shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-bell-fill"></i> Notifications</h5>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-calendar-event-fill"></i> Daily Reminder</span>
+                            <input type="checkbox" class="form-check-input" checked disabled />
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-trophy-fill"></i> Streak Milestones</span>
+                            <input type="checkbox" class="form-check-input" checked disabled />
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-pencil-fill"></i> Suggested Tags</span>
+                            <input type="checkbox" class="form-check-input" disabled />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Info -->
+            <div class="col-md-8">
+                <div class="card shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-person-circle"></i> Account</h5>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Email</span>
+                            <span class="text-primary">himal@gmail.com</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Username</span>
+                            <span class="text-primary">JournalHimal123</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Change Password</span>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill">Change</button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Delete Account</span>
+                            <button class="btn btn-sm btn-danger rounded-pill">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    .settings-section .card {
+        transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+        .settings-section .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+    .btn-gradient {
+        background: linear-gradient(90deg,#6a11cb,#2575fc);
+        color: #fff;
+    }
+
+        .btn-gradient:hover {
+            filter: brightness(1.1);
+        }
+</style>
